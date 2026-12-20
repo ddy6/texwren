@@ -1,0 +1,43 @@
+Typesetter for Mac
+==================
+
+Choose a folder containing a UTF-8 main.tex file. To try the editor,
+choose a new empty folder and click Create Example. Typesetter copies
+a short article and its bibliography there. You can change either file.
+
+For the first build on a new Mac, choose Build → Typeset and Fetch
+Missing Packages. Approve the download of TeX resources for that build.
+Subsequent builds use the local cache. Use the same menu again if you
+add a package that is missing or clear the cache.
+
+  ⌘O           Open a project folder
+  ⌘S or ⌘R     Save and typeset offline
+  ⌥⌘S          Save the source without refreshing the PDF
+  ⌘1 / ⌘2      Switch between main.tex and references.bib
+  ⌘F / ⌥⌘F     Find / Find and replace in the current file
+  ⌘L           Go to a line in the current file
+  ⇧⌘L          Open Build.log
+  ⌘= / ⌘−      Zoom the PDF in or out
+  ⌘0           Fit the PDF
+  ⇧⌘O          Show the selected file in Finder
+
+The Sections menu jumps to a section or subsection. In the bibliography
+tab it lists citation keys. Drag the middle divider to resize the panes.
+
+Save explicitly. When you save edits, the previous files are copied to
+Versions inside the project. Use File → Show Previous Versions to find
+them. To restore a version, close the project, save a separate copy of
+the current files, then copy the desired revision into the project.
+
+A build replaces Build.log and, on success, main.pdf. Typesetter keeps
+the last good PDF when a build fails. If the message says main.tex:42,
+use ⌘L and enter 42. Correct the source and press ⌘S again.
+
+If you have also changed the same files elsewhere, keep a copy of any
+unsaved text before choosing File → Reload from Disk.
+
+This preview supports main.tex and an optional references.bib. It uses
+Tectonic with BibTeX. Projects that depend on extra local files, figures,
+Biber or shell commands need a different build configuration. Only open
+projects you trust. The app is a local development build without the
+macOS App Sandbox. Tectonic's license is included in the app resources.

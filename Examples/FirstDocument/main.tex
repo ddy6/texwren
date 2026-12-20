@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[numbers]{natbib}
+\pagestyle{empty}
+
+\begin{document}
+\noindent\textit{A counting note}\par
+\smallskip\hrule
+
+\section*{A staircase of squares}
+Arrange square tiles in rows, with one tile in the first row, two in the
+second, and so on. How many tiles do we need for $n$ rows? Turn a second
+copy of the staircase upside down and fit the two together. The resulting
+rectangle has $n$ rows of $n+1$ tiles, so each staircase contains
+\[
+    T_n = 1 + 2 + \cdots + n = \frac{n(n+1)}{2}
+\]
+tiles. The numbers $1,3,6,10,\ldots$ are the triangular numbers.
+
+\section*{Stacking the staircases}
+Suppose we make one staircase of each height from $1$ through $n$.
+To find the total number of tiles, write each triangular number as
+a difference. This method of summation is called telescoping~\citep{gkp}.
+\[
+    6T_k = k(k+1)(k+2) - (k-1)k(k+1).
+\]
+The first product for height $k$ cancels the second for height $k+1$.
+The second product for height $1$ is zero, leaving
+\[
+    T_1 + T_2 + \cdots + T_n = \frac{n(n+1)(n+2)}{6}.
+\]
+The tallest of the first ten staircases takes 55 tiles. Together they
+take 220.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

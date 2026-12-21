@@ -68,6 +68,8 @@ bash Scripts/test.sh
 bash Scripts/test.sh --gui
 ```
 
-## Distribution
+## License and distribution
 
-This preview is for local review. The editor's release license is still to be selected. [Tectonic's license](Resources/Tectonic-LICENSE.txt) applies to the engine. See [distribution notes](Docs/Distribution.md) for third-party notices, signing and Mac App Store considerations.
+TeXWren is available as source under the [MIT License](LICENSE). This covers the editor, documentation, scripts, tests, example and [icon artwork](Docs/Icon.md) to the extent that the contributors hold rights in them. Tectonic and its components retain their [upstream licenses](Resources/Tectonic-LICENSE.txt).
+
+The build above signs the app locally for development. The [distribution guide](Docs/Distribution.md) describes how to prepare a Developer ID–signed, notarized Mac download.

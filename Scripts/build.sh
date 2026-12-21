@@ -61,6 +61,7 @@ resources="$app/Contents/Resources"
 mkdir -p "$tools" "$resources/FirstDocument"
 plutil -lint Resources/Info.plist
 cp Resources/Info.plist "$app/Contents/"
+cp LICENSE "$resources/TeXWren-LICENSE.txt"
 cp Resources/Guide.txt Resources/Tectonic-LICENSE.txt "$resources/"
 cp Examples/FirstDocument/main.tex Examples/FirstDocument/references.bib "$resources/FirstDocument/"
 

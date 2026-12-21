@@ -17,6 +17,8 @@ plist="$app/Info.plist"
 [[ $(plutil -extract CFBundleExecutable raw "$plist") == texwren ]]
 [[ $(plutil -extract CFBundleIconFile raw "$plist") == TeXWren.icns ]]
 [[ -s "$app/Resources/TeXWren.icns" ]]
+cmp LICENSE "$app/Resources/TeXWren-LICENSE.txt"
+cmp Resources/Tectonic-LICENSE.txt "$app/Resources/Tectonic-LICENSE.txt"
 codesign --verify --strict --deep "$app/.."
 
 work=$(mktemp -d "$PWD/.build/test-XXXXXXXX")

@@ -40,5 +40,5 @@ unsaved text before choosing File → Reload from Disk.
 This preview supports main.tex and an optional references.bib. It uses
 Tectonic with BibTeX. Projects that depend on extra local files, figures,
 Biber or shell commands need a different build configuration. Only open
-projects you trust. The app is a local development build without the
-macOS App Sandbox. Tectonic's license is included in the app resources.
+projects you trust. TeXWren runs without the macOS App Sandbox. The app
+resources include the TeXWren and Tectonic licenses.

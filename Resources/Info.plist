@@ -2,17 +2,45 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleExecutable</key><string>Typesetter</string>
-    <key>CFBundleName</key><string>Typesetter</string>
-    <key>CFBundleDisplayName</key><string>Typesetter</string>
-    <key>CFBundleIdentifier</key><string>dev.typesetter.editor</string>
+    <key>CFBundleExecutable</key><string>texwren</string>
+    <key>CFBundleName</key><string>TeXWren</string>
+    <key>CFBundleDisplayName</key><string>TeXWren</string>
+    <key>CFBundleIdentifier</key><string>io.github.ddy6.texwren</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleIconFile</key><string>Typesetter.icns</string>
+    <key>CFBundleIconFile</key><string>TeXWren.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleVersion</key><string>2</string>
     <key>CFBundleShortVersionString</key><string>0.1.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>LaTeX source</string>
+            <key>LSItemContentTypes</key><array><string>org.tug.tex</string></array>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>LaTeX project folder</string>
+            <key>LSItemContentTypes</key><array><string>public.folder</string></array>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>None</string>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>org.tug.tex</string>
+            <key>UTTypeDescription</key><string>TeX source</string>
+            <key>UTTypeConformsTo</key><array><string>public.plain-text</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key><array><string>tex</string></array>
+            </dict>
+        </dict>
+    </array>
     <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict>
 </plist>

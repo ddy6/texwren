@@ -1,6 +1,8 @@
-# Typesetter for Mac
+<img align="right" src="Resources/TeXWren.png" alt="A blue fairy-wren perched on an aquamarine pen stroke" width="112">
 
-Typesetter is a small native LaTeX editor for short papers, course notes and other documents that fit in one source file. Edit on the left and read the PDF on the right. Press **⌘S** to save and typeset. If the build fails, you can still read the last successful PDF while fixing the source.
+# TeXWren for Mac
+
+TeXWren is a small native LaTeX editor for short papers, course notes and other documents that fit in one source file. Edit on the left and read the PDF on the right. Press **⌘S** to save and typeset. If the build fails, you can still read the last successful PDF while fixing the source.
 
 This is a source preview for **Apple Silicon Macs running macOS 14 or later**. The editor uses Swift, AppKit and PDFKit. [Tectonic](https://tectonic-typesetting.github.io/en-US/) compiles the document locally. No MacTeX installation is needed.
 
@@ -10,8 +12,10 @@ Install Xcode or the Xcode Command Line Tools with a recent Swift compiler. From
 
 ```sh
 bash Scripts/build.sh
-open .build/Typesetter.app
+open .build/TeXWren.app
 ```
+
+To keep the app after a rebuild, copy `.build/TeXWren.app` to your Applications folder.
 
 The build script downloads the [official Tectonic 0.17.0 release](https://github.com/tectonic-typesetting/tectonic/releases/tag/tectonic%400.17.0), verifies the archive and executable checksums, generates the icon and signs the app locally. It keeps generated files in `.build/`. To supply the pinned archive yourself, set `TECTONIC_ARCHIVE` to the path of `tectonic-0.17.0-aarch64-apple-darwin.tar.gz` when running the script.
 
@@ -21,7 +25,7 @@ The build script downloads the [official Tectonic 0.17.0 release](https://github
 
 ## Work on your own document
 
-Press **⌘O** and select a folder containing `main.tex` and, optionally, `references.bib`. Both files should be UTF-8. Opening a folder does not start typesetting. Use **Sections** to jump through the article, or switch to the bibliography to browse citation keys. The [quick guide](Resources/Guide.txt) lists the shortcuts.
+Use **Open With → TeXWren** on a project’s `main.tex` in Finder, or press **⌘O** in the editor and select a folder containing `main.tex` and, optionally, `references.bib`. Both files should be UTF-8. Opening a folder does not start typesetting. Use **Sections** to jump through the article, or switch to the bibliography to browse citation keys. The [quick guide](Resources/Guide.txt) lists the shortcuts.
 
 | Action | Shortcut |
 | --- | --- |
@@ -43,10 +47,18 @@ The project folder holds the working files. A build updates `Build.log` and repl
 
 ## Command line and tests
 
+To open an existing project in the editor, pass its folder or its `main.tex` file to the installed application.
+
+```sh
+open -a "$HOME/Applications/TeXWren.app" "/path/to/project/main.tex"
+```
+
+You can also pass either path directly to `.build/TeXWren.app/Contents/MacOS/texwren --open`.
+
 After the example has compiled once, build a project from Terminal without opening a window. The command uses cached TeX resources and writes the PDF and log beside the source.
 
 ```sh
-.build/Typesetter.app/Contents/MacOS/Typesetter --build "/path/to/project"
+.build/TeXWren.app/Contents/MacOS/texwren --build "/path/to/project"
 ```
 
 Run the checks against temporary copies of the bundled example. The second command also exercises the editor window in a logged-in Mac desktop session.

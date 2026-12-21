@@ -120,7 +120,7 @@ final class Workspace: NSObject, NSWindowDelegate {
 
     private func presentProject() {
         window.title = project.folder.lastPathComponent
-        window.subtitle = "Typesetter"
+        window.subtitle = "TeXWren"
         window.representedURL = project.sources[0]
         window.isDocumentEdited = false
         active = false
@@ -224,12 +224,12 @@ extension Workspace: NSMenuDelegate {
             i.target = target
             i.tag = tag
         }
-        let app = menu("Typesetter")
-        item(app, "About Typesetter", #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
+        let app = menu("TeXWren")
+        item(app, "About TeXWren", #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
         item(app, "Quick Guide", #selector(guide), "?", .command, self)
         app.addItem(.separator())
-        item(app, "Hide Typesetter", #selector(NSApplication.hide(_:)), "h")
-        item(app, "Quit Typesetter", #selector(NSApplication.terminate(_:)), "q")
+        item(app, "Hide TeXWren", #selector(NSApplication.hide(_:)), "h")
+        item(app, "Quit TeXWren", #selector(NSApplication.terminate(_:)), "q")
         let file = menu("File")
         item(file, "Open Project…", #selector(openProject), "o", .command, self)
         file.addItem(.separator())
@@ -365,14 +365,18 @@ extension Workspace: NSMenuDelegate {
     }
     @objc func openProject() {
         guard !busy else { message("Wait for the current build to finish."); return }
-        guard let next = Project.choose(), next.folder != project.folder else { return }
-        do {
-            let text = try next.read()
-            guard mayClose() else { return }
-            project = next
-            saved = text
-            presentProject()
-        } catch { NSAlert(error: error).runModal() }
+        guard let next = Project.choose() else { return }
+        do { try switchProject(to: next) }
+        catch { NSAlert(error: error).runModal() }
+    }
+    func switchProject(to next: Project) throws {
+        guard next.folder.resolvingSymlinksInPath().path != project.folder.resolvingSymlinksInPath().path else { return }
+        guard !busy else { message("Wait for the current build to finish."); return }
+        let text = try next.read()
+        guard mayClose() else { return }
+        project = next
+        saved = text
+        presentProject()
     }
     @objc func showLog() {
         if !FileManager.default.fileExists(atPath: project.log.path) || !NSWorkspace.shared.open(project.log) { message("Typeset once to create the build log.") }

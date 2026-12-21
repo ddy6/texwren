@@ -1,8 +1,9 @@
-Typesetter for Mac
-==================
+TeXWren for Mac
+===============
 
-Choose a folder containing a UTF-8 main.tex file. To try the editor,
-choose a new empty folder and click Create Example. Typesetter copies
+Choose a folder containing a UTF-8 main.tex file. You can also open
+main.tex from Finder with Open With → TeXWren. To try the editor,
+choose a new empty folder and click Create Example. TeXWren copies
 a short article and its bibliography there. You can change either file.
 
 For the first build on a new Mac, choose Build → Typeset and Fetch
@@ -29,7 +30,7 @@ Versions inside the project. Use File → Show Previous Versions to find
 them. To restore a version, close the project, save a separate copy of
 the current files, then copy the desired revision into the project.
 
-A build replaces Build.log and, on success, main.pdf. Typesetter keeps
+A build replaces Build.log and, on success, main.pdf. TeXWren keeps
 the last good PDF when a build fails. If the message says main.tex:42,
 use ⌘L and enter 42. Correct the source and press ⌘S again.
 

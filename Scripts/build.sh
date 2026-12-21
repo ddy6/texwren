@@ -15,7 +15,7 @@ verify_sha256() {
 
 [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || fail "Use a native Apple Silicon macOS shell."
 system_version=$(sw_vers -productVersion)
-[[ ${system_version%%.*} -ge 14 ]] || fail "Typesetter requires macOS 14 or newer."
+[[ ${system_version%%.*} -ge 14 ]] || fail "TeXWren requires macOS 14 or newer."
 xcrun --find swiftc >/dev/null || fail "Install Xcode or the Xcode Command Line Tools."
 
 # Resolve overrides from the caller's directory before switching to the repository.
@@ -26,7 +26,7 @@ fi
 cd "$(dirname "$0")/.."
 mkdir -p .build/modules
 stage=$(mktemp -d .build/assemble.XXXXXXXX)
-destination=.build/Typesetter.app
+destination=.build/TeXWren.app
 cleanup() {
     if [[ -d "$stage/previous.app" && ! -e "$destination" ]]; then
         mv "$stage/previous.app" "$destination"
@@ -55,7 +55,7 @@ else
     verify_sha256 "$cache" "$archive_hash"
 fi
 
-app="$stage/Typesetter.app"
+app="$stage/TeXWren.app"
 tools="$app/Contents/MacOS"
 resources="$app/Contents/Resources"
 mkdir -p "$tools" "$resources/FirstDocument"
@@ -71,10 +71,10 @@ chmod 755 "$tools/tectonic"
 codesign --verify --strict "$tools/tectonic"
 
 flags=(-swift-version 5 -target arm64-apple-macosx14.0 -module-cache-path .build/modules)
-printf 'Generating the icon and building Typesetter…\n'
+printf 'Generating the icon and building TeXWren…\n'
 xcrun swiftc "${flags[@]}" -parse-as-library Scripts/Icon.swift -o "$stage/make-icon"
-"$stage/make-icon" "$resources/Typesetter.icns"
-xcrun swiftc "${flags[@]}" -O Sources/*.swift -o "$tools/Typesetter"
+"$stage/make-icon" Resources/TeXWren.png "$resources/TeXWren.icns"
+xcrun swiftc "${flags[@]}" -O Sources/*.swift -o "$tools/texwren"
 
 # Sign the enclosing application locally only after all resources are in place.
 codesign --force --sign - "$app"

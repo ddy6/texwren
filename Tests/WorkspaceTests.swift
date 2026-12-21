@@ -37,6 +37,8 @@ func testWorkspace(_ project: Project) throws {
     text.insertText("A revised note", replacementRange: range)
     text.breakUndoCoalescing()
     check(editor.dirty && editor.window.isDocumentEdited, "Typing marks the project as edited.")
+    try editor.switchProject(to: Project.existing(at: project.sources[0]))
+    check(editor.dirty && text.string.contains("A revised note"), "Reopening the same project preserves edits.")
     text.undoManager?.undo()
     check(!editor.dirty, "Undo restores the original text.")
     text.undoManager?.redo()
@@ -47,4 +49,11 @@ func testWorkspace(_ project: Project) throws {
     check(!editor.busy && !editor.dirty && editor.pdf.document?.string?.contains("A revised note") == true,
           "Typesetting updates the preview with the new text.")
     check(try project.read() == editor.input, "The edited source matches the saved files.")
+
+    let folder = project.folder.deletingLastPathComponent().appendingPathComponent("Another project")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    try Project(folder: folder).installExample(from: project.folder)
+    try editor.switchProject(to: Project.existing(at: folder))
+    check(editor.project.folder.path == folder.path && editor.pdf.document == nil && !editor.dirty,
+          "Changing projects clears the previous PDF and edit state.")
 }

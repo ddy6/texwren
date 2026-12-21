@@ -14,6 +14,22 @@ struct Project {
     var log: URL { folder.appendingPathComponent("Build.log") }
     var history: URL { folder.appendingPathComponent("Versions", isDirectory: true) }
 
+    /// Resolve explicit file-open requests without creating any source files.
+    static func existing(at url: URL) throws -> Project {
+        var directory: ObjCBool = false
+        guard url.isFileURL, FileManager.default.fileExists(atPath: url.path, isDirectory: &directory),
+              directory.boolValue || url.lastPathComponent == names[0] else {
+            throw Problem.message("Open main.tex or the project folder that contains it.")
+        }
+        let folder = directory.boolValue ? url : url.deletingLastPathComponent()
+        let project = Project(folder: folder.standardizedFileURL)
+        let main = project.sources[0].resolvingSymlinksInPath()
+        guard (try? main.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else {
+            throw Problem.message("No main.tex file was found in “\(folder.lastPathComponent)”.")
+        }
+        return project
+    }
+
     func checkEmpty() throws {
         let entries = try FileManager.default.contentsOfDirectory(atPath: folder.path)
         guard entries.allSatisfy({ $0 == ".DS_Store" }) else {
@@ -71,7 +87,7 @@ struct Project {
     func compile(_ input: [String], offline: Bool = true) throws -> Result {
         guard input.count == Self.names.count else { throw Problem.message("Missing project text.") }
         let files = FileManager.default
-        let work = files.temporaryDirectory.appendingPathComponent("Typesetter-" + UUID().uuidString, isDirectory: true)
+        let work = files.temporaryDirectory.appendingPathComponent("TeXWren-" + UUID().uuidString, isDirectory: true)
         try files.createDirectory(at: work, withIntermediateDirectories: false)
         defer { try? files.removeItem(at: work) }
         for (name, content) in zip(Self.names, input) {

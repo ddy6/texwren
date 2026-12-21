@@ -37,7 +37,17 @@ func testProject(in scratch: URL, example: Project) throws {
     }
 
     let project = try emptyProject("New project")
+    try expectRejection("An explicit open never populates an empty folder.") {
+        _ = try Project.existing(at: project.folder)
+    }
     try project.installExample(from: example.folder)
+    for url in [project.folder, project.sources[0]] {
+        let routed = try Project.existing(at: url)
+        check(routed.folder.path == project.folder.path, "Opening \(url.lastPathComponent) selects its project.")
+    }
+    try expectRejection("An unrelated file cannot silently select the project.") {
+        _ = try Project.existing(at: project.sources[1])
+    }
     let original = try project.read()
     check(try original == example.read(), "A new project gets both source files.")
     let result = try project.compile(original)

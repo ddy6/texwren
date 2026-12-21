@@ -2,9 +2,9 @@
 
 ## Source repository
 
-The source tree contains the editor, a programmatic icon, scripts, tests and a small example. The build downloads a pinned compiler separately. Generated binaries, archives, local documents and version history do not belong in the source repository. Before posting a release, review the Git history as well as the current files.
+The source tree contains the editor, the [TeXWren icon artwork](Icon.md), scripts, tests and a small example. The build downloads a pinned compiler separately. Generated binaries, archives, local documents and version history do not belong in the source repository. Before posting a release, review the Git history as well as the current files.
 
-The editor name and bundle identifier are provisional. A [Typst editor for Linux](https://flathub.org/en/apps/net.trowell.typesetter) already uses the name Typesetter. Check for confusion and choose the public identity before publishing. Select a license for the original code, documentation and example, and record the scope of the grant.
+The display name is TeXWren. The command-line executable is `texwren` and the development bundle identifier is `io.github.ddy6.texwren`. Check the public name and identifier before a store submission. Select a license for the original code, documentation and example, and record the scope of the grant for the artwork.
 
 ## Third-party software
 

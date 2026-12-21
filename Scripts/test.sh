@@ -6,11 +6,18 @@ if [[ $# -gt 1 || ( $# -eq 1 && $1 != --gui ) ]]; then
     exit 2
 fi
 cd "$(dirname "$0")/.."
-app="$PWD/.build/Typesetter.app/Contents"
-if [[ ! -x "$app/MacOS/Typesetter" || ! -x "$app/MacOS/tectonic" ]]; then
+app="$PWD/.build/TeXWren.app/Contents"
+if [[ ! -x "$app/MacOS/texwren" || ! -x "$app/MacOS/tectonic" ]]; then
     echo 'Run bash Scripts/build.sh first.' >&2
     exit 1
 fi
+
+plist="$app/Info.plist"
+[[ $(plutil -extract CFBundleName raw "$plist") == TeXWren ]]
+[[ $(plutil -extract CFBundleExecutable raw "$plist") == texwren ]]
+[[ $(plutil -extract CFBundleIconFile raw "$plist") == TeXWren.icns ]]
+[[ -s "$app/Resources/TeXWren.icns" ]]
+codesign --verify --strict --deep "$app/.."
 
 work=$(mktemp -d "$PWD/.build/test-XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -21,7 +28,7 @@ for name in main.tex references.bib; do
     cmp "Examples/FirstDocument/$name" "$example/$name"
     cp "$example/$name" "$project/"
 done
-if ! "$app/MacOS/Typesetter" --build "$project"; then
+if ! "$app/MacOS/texwren" --build "$project"; then
     echo 'The CLI build failed. If the TeX cache is empty, first typeset the example with package downloads enabled.' >&2
     if [[ -f "$project/Build.log" ]]; then head -n 18 "$project/Build.log" >&2; fi
     exit 1

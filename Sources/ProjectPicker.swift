@@ -17,7 +17,7 @@ extension Project {
                 if !FileManager.default.fileExists(atPath: project.sources[0].path) {
                     let ask = NSAlert()
                     ask.messageText = "Start a document in “\(url.lastPathComponent)”?"
-                    ask.informativeText = "Typesetter will copy the example and its bibliography into this folder."
+                    ask.informativeText = "TeXWren will copy the example and its bibliography into this folder."
                     ask.addButton(withTitle: "Create Example")
                     ask.addButton(withTitle: "Choose Another Folder")
                     try project.checkEmpty()
@@ -37,19 +37,56 @@ extension Project {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var workspace: Workspace?
+    private var pendingURLs: [URL]
+    private var launched = false
+
+    init(initialURL: URL? = nil) {
+        pendingURLs = initialURL.map { [$0] } ?? []
+        super.init()
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        // Finder may deliver the first open event before didFinishLaunching.
+        guard launched else { pendingURLs += urls; return }
+        present(urls)
+    }
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        DispatchQueue.main.async { [self] in
+            launched = true
+            let urls = pendingURLs
+            pendingURLs.removeAll()
+            present(urls)
+        }
+    }
+
+    private func present(_ urls: [URL]) {
         NSApp.activate(ignoringOtherApps: true)
-        guard let project = Project.choose() else { NSApp.terminate(nil); return }
         do {
-            let editor = Workspace(project)
-            try editor.setUp()
-            workspace = editor
-            editor.window.makeKeyAndOrderFront(nil)
-            editor.window.makeFirstResponder(editor.pane.textView)
+            let project: Project
+            if urls.isEmpty {
+                guard let chosen = Project.choose() else {
+                    if workspace == nil { NSApp.terminate(nil) }
+                    return
+                }
+                project = chosen
+            } else {
+                guard urls.count == 1 else { throw Problem.message("Open one project at a time.") }
+                project = try Project.existing(at: urls[0])
+            }
+            if let workspace {
+                workspace.window.makeKeyAndOrderFront(nil)
+                try workspace.switchProject(to: project)
+            } else {
+                let editor = Workspace(project)
+                try editor.setUp()
+                workspace = editor
+                editor.window.makeKeyAndOrderFront(nil)
+                editor.window.makeFirstResponder(editor.pane.textView)
+            }
         } catch {
             NSAlert(error: error).runModal()
-            NSApp.terminate(nil)
+            if workspace == nil { NSApp.terminate(nil) }
         }
     }
 

@@ -6,7 +6,7 @@ final class Workspace: NSObject, NSWindowDelegate {
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1240, height: 820),
                           styleMask: [.titled, .closable, .resizable, .miniaturizable],
                           backing: .buffered, defer: false)
-    let sources = [SourcePane(frame: .zero), SourcePane(frame: .zero)]
+    let sources = [SourcePane(frame: .zero, manuscript: true), SourcePane(frame: .zero)]
     let files = NSSegmentedControl(labels: Project.names, trackingMode: .selectOne, target: nil, action: nil)
     let sections = NSPopUpButton(frame: .zero, pullsDown: true)
     let pdf = PDFView()
@@ -256,6 +256,12 @@ extension Workspace: NSMenuDelegate {
         item(edit, "Find Next", #selector(NSTextView.performTextFinderAction(_:)), "g", .command, nil, tag: NSTextFinder.Action.nextMatch.rawValue)
         item(edit, "Find Previous", #selector(NSTextView.performTextFinderAction(_:)), "g", [.command,.shift], nil, tag: NSTextFinder.Action.previousMatch.rawValue)
         item(edit, "Go to Line…", #selector(goTo), "l", .command, self)
+        edit.addItem(.separator())
+        let spelling = NSMenu(title: "Spelling")
+        edit.addItem(withTitle: spelling.title, action: nil, keyEquivalent: "").submenu = spelling
+        item(spelling, "Check Spelling Now", #selector(NSText.checkSpelling(_:)), ";", .command, sources[0].textView)
+        item(spelling, "Check Spelling While Typing", #selector(NSTextView.toggleContinuousSpellChecking(_:)),
+             "", [], sources[0].textView)
         let build = menu("Build")
         item(build, "Typeset", #selector(typeset), "r", .command, self)
         item(build, "Show Build Log", #selector(showLog), "l", [.command,.shift], self)

@@ -3,14 +3,16 @@ import AppKit
 /// A plain-text editor. TextKit 1 lets us color the display without
 /// changing the underlying text, the pasteboard contents or the undo stack.
 final class SourcePane: NSView, NSTextViewDelegate, NSTextStorageDelegate {
-    let textView = NSTextView(usingTextLayoutManager: false)
+    let textView: NSTextView
     var onChange: (() -> Void)?
 
     private var loading = false
     private var changedRange: NSRange?
     private let scroll = NSScrollView()
 
-    override init(frame: NSRect) {
+    init(frame: NSRect, manuscript: Bool = false) {
+        textView = manuscript ? ManuscriptTextView(usingTextLayoutManager: false)
+                              : NSTextView(usingTextLayoutManager: false)
         super.init(frame: frame)
 
         scroll.frame = bounds
@@ -43,7 +45,8 @@ final class SourcePane: NSView, NSTextViewDelegate, NSTextStorageDelegate {
         textView.isAutomaticSpellingCorrectionEnabled = false
         textView.isAutomaticLinkDetectionEnabled = false
         textView.isAutomaticDataDetectionEnabled = false
-        textView.isContinuousSpellCheckingEnabled = false
+        textView.isContinuousSpellCheckingEnabled = manuscript &&
+            (UserDefaults.standard.object(forKey: ManuscriptTextView.preference) as? Bool ?? true)
         textView.isGrammarCheckingEnabled = false
         if #available(macOS 14, *) { textView.inlinePredictionType = .no }
         if #available(macOS 15, *) { textView.mathExpressionCompletionType = .no }
@@ -94,7 +97,9 @@ final class SourcePane: NSView, NSTextViewDelegate, NSTextStorageDelegate {
     // finishes processing them. A multi-range replace gets a full repaint.
     func textStorage(_ storage: NSTextStorage, didProcessEditing mask: NSTextStorageEditActions,
                      range: NSRange, changeInLength delta: Int) {
-        guard !loading, mask.contains(.editedCharacters) else { return }
+        guard mask.contains(.editedCharacters) else { return }
+        (textView as? ManuscriptTextView)?.invalidateProse()
+        guard !loading else { return }
         changedRange = changedRange == nil ? range : NSRange(location: 0, length: storage.length)
     }
 

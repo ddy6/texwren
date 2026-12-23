@@ -96,6 +96,7 @@ func testProject(in scratch: URL, example: Project) throws {
 }
 
 do {
+    testTeXProse()
     let scratch = Bundle.main.executableURL!.deletingLastPathComponent()
     let example = Project(folder: scratch.appendingPathComponent("CLI project"))
     print("Checking the application’s offline --build output.")

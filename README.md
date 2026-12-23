@@ -4,7 +4,7 @@
 
 TeXWren is a small native LaTeX editor for short papers, course notes and other documents that fit in one source file. Edit on the left and read the PDF on the right. Press **⌘S** to save and typeset. If the build fails, you can still read the last successful PDF while fixing the source.
 
-This is a source preview for **Apple Silicon Macs running macOS 14 or later**. The editor uses Swift, AppKit and PDFKit. [Tectonic](https://tectonic-typesetting.github.io/en-US/) compiles the document locally. No MacTeX installation is needed.
+[Download the latest signed Mac release](https://github.com/ddy6/texwren/releases/latest) for **Apple Silicon Macs running macOS 14 or later**. Unzip the Mac download and drag TeXWren into Applications. The editor uses Swift, AppKit and PDFKit. [Tectonic](https://tectonic-typesetting.github.io/en-US/) compiles the document locally. No MacTeX installation is needed.
 
 ## Build and try the example
 
@@ -34,9 +34,16 @@ Use **Open With → TeXWren** on a project’s `main.tex` in Finder, or press **
 | Switch between source and bibliography | ⌘1 or ⌘2 |
 | Find or replace | ⌘F or ⌥⌘F |
 | Go to a source line | ⌘L |
+| Select the next misspelled word in the manuscript | ⌘; |
 | Show the build log | ⇧⌘L |
 
 The project folder holds the working files. A build updates `Build.log` and replaces `main.pdf` on success. Saving changed text first copies the previous sources to a timestamped folder under `Versions/`. If you also edited a file elsewhere, the editor checks for conflicting changes before it writes. Save explicitly before switching editors. Previous versions are kept locally until you remove them.
+
+### Check spelling
+
+TeXWren uses the macOS spelling dictionary in `main.tex`. Control-click an underlined word to see suggestions. Automatic correction is off. Use **Edit → Spelling → Check Spelling While Typing** to hide or restore the underlines. TeXWren remembers this choice. **⌘;** still finds the next misspelling when underlines are off.
+
+The checker skips common LaTeX commands, citation and label keys, comments, URLs, math and verbatim blocks. It checks prose inside headings and formatting commands. Custom macros and unusual environments may still produce false positives. The bibliography tab has no automatic spelling checks.
 
 ### Current limits
 

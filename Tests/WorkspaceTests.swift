@@ -56,4 +56,79 @@ func testWorkspace(_ project: Project) throws {
     try editor.switchProject(to: Project.existing(at: folder))
     check(editor.project.folder.path == folder.path && editor.pdf.document == nil && !editor.dirty,
           "Changing projects clears the previous PDF and edit state.")
+    testSpelling(editor)
+}
+
+@MainActor
+private func testSpelling(_ editor: Workspace) {
+    let defaults = UserDefaults.standard
+    let key = ManuscriptTextView.preference
+    let previous = defaults.object(forKey: key)
+    defer { defaults.set(previous, forKey: key) }
+    guard let text = editor.sources.first?.textView as? ManuscriptTextView,
+          let spelling = NSApp.mainMenu?.item(withTitle: "Edit")?.submenu?.item(withTitle: "Spelling")?.submenu,
+          let next = spelling.item(withTitle: "Check Spelling Now"),
+          let toggle = spelling.item(withTitle: "Check Spelling While Typing") else {
+        fail("Missing manuscript spelling controls.")
+    }
+    check(!editor.sources[1].textView.isContinuousSpellCheckingEnabled &&
+          !text.isAutomaticSpellingCorrectionEnabled && !text.isGrammarCheckingEnabled,
+          "The bibliography, auto-correction and grammar checks stay off.")
+    if !text.isContinuousSpellCheckingEnabled { text.toggleContinuousSpellChecking(nil) }
+    spelling.update()
+    check(toggle.state == .on && next.keyEquivalent == ";" && next.target === text,
+          "Edit → Spelling reflects the manuscript setting and shortcut.")
+
+    let sample = #"🪶 \zqqqjjnwclr $qzzmmpp$ \cite{zqqqjjnwclr} \emph{lttteerrr} wrrrddd."#
+    editor.pane.load(sample)
+    let source = sample as NSString
+    let first = source.range(of: "lttteerrr")
+    let second = source.range(of: "wrrrddd")
+    func marked(_ word: String) -> Bool {
+        let i = source.range(of: word).location
+        let state = text.layoutManager?.temporaryAttribute(.spellingState, atCharacterIndex: i,
+                                                            effectiveRange: nil) as? NSNumber
+        return state?.intValue == 1
+    }
+    text.checkText(in: NSRange(location: 0, length: source.length),
+                   types: NSTextCheckingResult.CheckingType.spelling.rawValue, options: [:])
+    let end = Date().addingTimeInterval(4)
+    while !marked("lttteerrr") && Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+    check(marked("lttteerrr") && !marked("zqqqjjnwclr") && !marked("qzzmmpp"),
+          "AppKit underlines a misspelling in prose and leaves markup alone.")
+    text.checkSpelling(nil)
+    check(text.selectedRange() == first, "Check Spelling Now skips markup and selects prose.")
+    text.checkSpelling(nil)
+    check(text.selectedRange() == second, "A second check advances to the next word.")
+    text.toggleContinuousSpellChecking(nil)
+    spelling.update()
+    check(!text.isContinuousSpellCheckingEnabled && toggle.state == .off &&
+          defaults.object(forKey: key) as? Bool == false && !marked("lttteerrr"),
+          "Disabling checking clears the indicators and remembers the setting.")
+    text.checkSpelling(nil)
+    check(text.selectedRange() == first && text.string == sample && text.undoManager?.canUndo != true,
+          "Manual checking wraps with continuous checking off and leaves the source and undo history intact.")
+    let changed = #"\label{lttteerrr} wrrrddd"#
+    editor.pane.load(changed)
+    text.checkSpelling(nil)
+    check(text.selectedRange() == (changed as NSString).range(of: "wrrrddd"),
+          "Loading another source resets the spelling filter.")
+    text.insertText(#"\emph"#, replacementRange: NSRange(location: 0, length: 6))
+    text.setSelectedRange(NSRange(location: 0, length: 0))
+    text.checkSpelling(nil)
+    check(text.selectedRange() == (text.string as NSString).range(of: "lttteerrr"),
+          "Editing a command makes newly visible prose checkable.")
+    text.toggleContinuousSpellChecking(nil)
+    text.insertText("typooozqqq ", replacementRange: NSRange(location: 0, length: 0))
+    let deadline = Date().addingTimeInterval(4)
+    func hasUnderline() -> Bool {
+        text.layoutManager?.temporaryAttribute(.spellingState, atCharacterIndex: 0, effectiveRange: nil) as? Int == 1
+    }
+    while !hasUnderline() && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+    check(hasUnderline() && text.string.hasPrefix("typooozqqq "),
+          "Typing triggers native underlines without silently correcting the text.")
+    editor.files.selectedSegment = 1
+    editor.selectFile()
+    spelling.update()
+    check(!next.isEnabled && !toggle.isEnabled, "Manuscript spelling actions are disabled in BibTeX.")
 }

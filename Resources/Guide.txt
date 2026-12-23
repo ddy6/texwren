@@ -17,6 +17,7 @@ add a package that is missing or clear the cache.
   ⌘1 / ⌘2      Switch between main.tex and references.bib
   ⌘F / ⌥⌘F     Find / Find and replace in the current file
   ⌘L           Go to a line in the current file
+  ⌘;           Select the next misspelled word in main.tex
   ⇧⌘L          Open Build.log
   ⌘= / ⌘−      Zoom the PDF in or out
   ⌘0           Fit the PDF
@@ -24,6 +25,12 @@ add a package that is missing or clear the cache.
 
 The Sections menu jumps to a section or subsection. In the bibliography
 tab it lists citation keys. Drag the middle divider to resize the panes.
+
+Control-click an underlined word for macOS spelling suggestions.
+TeXWren leaves automatic correction off. To hide the underlines, turn
+off Edit → Spelling → Check Spelling While Typing. You can still use
+⌘; to check the manuscript. TeXWren skips common LaTeX commands, math,
+citations, comments and verbatim text. Custom macros may fool it.
 
 Save explicitly. When you save edits, the previous files are copied to
 Versions inside the project. Use File → Show Previous Versions to find
